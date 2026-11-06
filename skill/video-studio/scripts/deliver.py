@@ -238,9 +238,12 @@ def send_all(vdir: Path, video: Path, post: dict, text: str, revision: bool) -> 
         # The render is near-lossless; a CRF 24 copy at the same resolution is typically ~40% of
         # the size and looks the same on a phone. Upload the full file to YouTube yourself.
         small = video.with_name("video-telegram.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "slow",
-                        "-crf", "24", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(small)],
-                       check=False, timeout=1800)
+        for crf in ("24", "27", "30"):   # footage-heavy renders can stay over the limit at 24
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "slow",
+                            "-crf", crf, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(small)],
+                           check=False, timeout=1800)
+            if small.is_file() and small.stat().st_size <= limit:
+                break
         if small.is_file() and small.stat().st_size <= limit:
             send_path = small
             caption += f" (compressed for Telegram; full quality: {video})"
