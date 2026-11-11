@@ -47,6 +47,28 @@ WORDS_PER_SECOND = 2.5
 # (8 min): a script this specific for 8 minutes straight has already proven itself concrete.
 SPECIFICS_DENSITY_CAP_SECONDS = 480
 
+# A studio can tune these in config.json → review.script_lint (all optional):
+#   {"max_sentence_words": 24, "max_hook_words": 16, "specifics_per_30s": 1,
+#    "allow_openers": ["have you ever"], "hook_needs_subject": false}
+# Story-told scripts (each sentence handing off to the next) carry fewer named things per
+# second and open conversationally; a studio that writes that way relaxes the density floor
+# here and judges flow with its own read-aloud check instead.
+def _overrides() -> dict:
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import studio_config as sc
+        return dict((sc.load().get("review") or {}).get("script_lint") or {})
+    except Exception:
+        return {}
+
+
+_O = _overrides()
+MAX_SENTENCE_WORDS = int(_O.get("max_sentence_words", MAX_SENTENCE_WORDS))
+MAX_HOOK_WORDS = int(_O.get("max_hook_words", MAX_HOOK_WORDS))
+SPECIFICS_PER_30S = float(_O.get("specifics_per_30s", SPECIFICS_PER_30S))
+HOOK_NEEDS_SUBJECT = bool(_O.get("hook_needs_subject", True))
+ALLOW_OPENERS = tuple(o.lower() for o in _O.get("allow_openers", ()))
+
 # Phrases that define the term in the same breath ("…epoll, which means one thread watches…").
 DEFINITION_MARKERS = (
     "which means", "which is", "that means", "meaning", "think of", "is like", "are like",
@@ -179,14 +201,14 @@ def hook_problems(ss: list[str], screen: set[str]) -> list[str]:
     if n > MAX_HOOK_WORDS:
         out.append(f"hook is {n} words (max {MAX_HOOK_WORDS})")
     low = hook.lower()
-    opener = next((b for b in BANNED_OPENERS if low.startswith(b)), None)
+    opener = next((b for b in BANNED_OPENERS if low.startswith(b) and b not in ALLOW_OPENERS), None)
     if opener:
         out.append(f"hook opens with {opener!r}")
     first = (words(hook) or [""])[0]
     if hook.rstrip().endswith("?") and first.lower().endswith("ing") and first.lower() not in COMMON:
         out.append(f"hook is a bare {first!r} fragment; ask the viewer a full question "
                    f"(\"Are you still {first.lower()}…?\")")
-    if not any(_is_specific(w, i == 0, screen) for i, w in enumerate(words(hook))):
+    if HOOK_NEEDS_SUBJECT and not any(_is_specific(w, i == 0, screen) for i, w in enumerate(words(hook))):
         out.append("hook names no concrete subject (a tool, language, company, number or code)")
     return out
 
@@ -208,7 +230,7 @@ def lint(text: str, seconds: float, jargon: list[str], screen: set[str] = frozen
     long_ones = [{"words": len(words(s)), "sentence": s} for s in ss if len(words(s)) > MAX_SENTENCE_WORDS]
     spec = specifics(text, screen)
     density_seconds = min(seconds, SPECIFICS_DENSITY_CAP_SECONDS)
-    need = max(SPECIFICS_PER_30S, math.ceil(density_seconds / 30 * SPECIFICS_PER_30S))
+    need = max(math.ceil(SPECIFICS_PER_30S), math.ceil(density_seconds / 30 * SPECIFICS_PER_30S))
     idioms = sorted({i for i in IDIOMS if re.search(rf"(?<![a-z]){re.escape(i)}(?![a-z])", text.lower())})
     jarg = undefined_jargon(ss, jargon)
     hook = hook_problems(ss, screen)
