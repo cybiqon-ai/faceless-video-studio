@@ -9,7 +9,8 @@ deliver.py — the last gate. Checks a finished video, sends it and its post kit
 It refuses (prints `Failed: …`, exits 1) unless:
   - POST.json is complete and its texts contain no URLs (links are built here, in code);
   - PLAN.md carries the four review pass lines, written only on a reviewer's or the linter's PASS:
-    `A16: PASS (judge)`, `A18: PASS`, `A19: PASS (expert)`, `A20: PASS (cold viewer)`;
+    `A16: PASS (judge)`, `A18: PASS`, `A19: PASS (expert)`, `A20: PASS (cold viewer)`,
+    `A26: PASS (title)`;
   - every voice line was made by voice_build.py and starts and ends on silence (B17);
   - a 9:16 render fills its frame down to the bottom edge (B18);
   - the published text passes post_text.py: ≤ 5 hashtags, none generic, a caption that opens
@@ -86,7 +87,7 @@ esc = telegram.esc
 
 REQUIRED = ("slug", "pillar", "format", "topic", "render", "titles", "youtube_description", "caption", "hashtags")
 LOOK_REQUIRED = ("look_family", "caption_skin", "hook_type")
-PASS_LINES = ("A16: PASS (judge)", "A18: PASS", "A19: PASS (expert)", "A20: PASS (cold viewer)")
+PASS_LINES = ("A16: PASS (judge)", "A18: PASS", "A19: PASS (expert)", "A20: PASS (cold viewer)", "A26: PASS (title)")
 # Teaching videos must start from a problem people are asking about (problem-scout.md, A21).
 PROBLEM_PILLARS = {"ai-term", "python", "build", "longform-ai", "longform-sd", "companion"}
 PROBLEM_LINE = "A21: PASS (real problem)"

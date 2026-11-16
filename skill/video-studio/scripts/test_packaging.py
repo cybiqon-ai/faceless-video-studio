@@ -33,6 +33,12 @@ class Titles(unittest.TestCase):
         self.assertEqual(pk.title_errors(["Gemini 4: one million tokens"]), [])
         self.assertTrue(pk.title_errors(["Gemini 4: 1M tokens | where it wins"]))
 
+    def test_track_title_max_raises_the_cap(self):
+        t = "This is how we created the waterfall and other effects in our endless 3D runner"
+        self.assertTrue(pk.title_errors([t]))
+        self.assertEqual(pk.title_errors([t], 100), [])
+        self.assertTrue(pk.title_errors(["x" * 101], 100))
+
 
 class Thumbs(unittest.TestCase):
     def setUp(self):

@@ -4,7 +4,7 @@
 
 **A Claude Code skill that researches, scripts, voices and renders a finished explainer video
 every day — with [HyperFrames](https://github.com/heygen-com/hyperframes), an open-source
-clone of your own voice that runs offline (English and Hindi), and 44 pass/fail gates that
+clone of your own voice that runs offline (English and Hindi), and 45 pass/fail gates that
 stop AI slop before it ships.**
 
 No camera. No avatar. No editing timeline. No voice subscription. The only thing you pay for
@@ -28,7 +28,7 @@ own uploader and let cron do it.
 ![Node 22+](https://img.shields.io/badge/node-22%2B-339933)
 
 [How it works](#how-it-works) · [Quickstart](#quickstart) · [What it costs](#what-it-costs) ·
-[The gates](#the-44-gates) · [Plug it in](#plug-it-into-your-pipeline) · [Scheduling](docs/scheduling.md) · [The full story](https://cybiqon.in/lab/open-source-ai-video-studio-claude-code)
+[The gates](#the-45-gates) · [Plug it in](#plug-it-into-your-pipeline) · [Scheduling](docs/scheduling.md) · [The full story](https://cybiqon.in/lab/open-source-ai-video-studio-claude-code)
 
 </div>
 
@@ -221,7 +221,7 @@ All of the required spend is the agent, and only on API billing. `bin/run.sh` ca
 `cost_usd` field: fill it from day one. The full breakdown is in the
 [write-up](https://cybiqon.in/lab/open-source-ai-video-studio-claude-code).
 
-## The 44 gates
+## The 45 gates
 
 Most of them exist because a real video failed in exactly that way. `deliver.py` refuses a
 video unless the review pass lines are in its plan (A16, A18–A21, and A22 when a second-opinion
@@ -245,7 +245,7 @@ music level itself:
 | **B18** | A Short fills its frame to the bottom edge | An empty bottom 40% on every Short |
 | `mix_check` | Voice levelled to −16 LUFS; music ≥ 20 dB under it | "The voiceover is still low" |
 
-All 44, with what each checks: [docs/gates.md](docs/gates.md). The rubric the agent works
+All 45, with what each checks: [docs/gates.md](docs/gates.md). The rubric the agent works
 from: [`skill/video-studio/references/quality-rubric.md`](skill/video-studio/references/quality-rubric.md).
 
 ## Plug it into your pipeline
@@ -299,7 +299,7 @@ docs/                      setup, configuration, voice, scheduling, gates, troub
 - [Configuration: tracks, rotation, plugins](docs/configuration.md)
 - [Cloning your voice, English and Hindi](docs/voice.md)
 - [Running it on a schedule](docs/scheduling.md)
-- [All 44 gates](docs/gates.md)
+- [All 45 gates](docs/gates.md)
 - [The problem scout: picking topics people actually have](skill/video-studio/references/problem-scout.md)
 - [Troubleshooting: every trap we hit](docs/troubleshooting.md)
 

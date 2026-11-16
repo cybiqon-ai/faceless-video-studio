@@ -4,7 +4,7 @@ description: >-
   A faceless video studio. It researches, plans, designs and renders one finished video a
   day with HyperFrames and an open-source clone of your voice (Pocket TTS for English,
   IndicF5 for Hindi), offline on CPU: 9:16 Shorts/Reels on most days and 16:9
-  long-form deep dives on the days config.json says, each checked by 44 pass/fail quality
+  long-form deep dives on the days config.json says, each checked by 45 pass/fail quality
   gates before it is delivered as an MP4 plus a post kit (Telegram, or saved locally).
   Pillars: AI terms, Python, build-a-thing, tech news, product and service promos, blog
   explainers and long-form explainers. Use when asked to make today's video, to plan or
@@ -212,6 +212,11 @@ must be resumable from its folder.
   sub-agent playing a developer scrolling Reels sees only the first 3 s and must name the
   subject, the tension and what it expects to learn, and say it would keep watching. Write
   `A20: PASS (cold viewer)` only on its PASS.
+- **And A26, the cold title test** (once POST.json has titles and thumbnails): a fresh reader
+  sees only `titles[0]` and the first thumbnail and must say what the video shows, matching
+  the topic. The hook line is not the title: the title says plainly what was made, shown or
+  fixed (`references/quality-rubric.md` § The cold title test). Write `A26: PASS (title)`, and
+  put the title in the preview message so the person approves it with the video.
   On a hard fail, rewrite once; on a second failure, go back to step 1 with a different
   topic.
 

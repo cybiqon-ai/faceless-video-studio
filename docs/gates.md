@@ -1,4 +1,4 @@
-# The 44 gates
+# The 45 gates
 
 Every video passes two gates. **Gate A** checks the plan, before any money is spent on voice.
 **Gate B** checks the build, before and after rendering. Each line is pass or fail; there is
@@ -44,6 +44,7 @@ B18 and B19 it measures itself, from the files, and so is the music level (`mix_
 | A23 🔒 | The published text is clean (`scripts/post_text.py`): ≤ 5 hashtags, none generic, a caption that opens on a sentence; invisible characters, em dashes and curly quotes are fixed automatically; the human score is advice in the kit | ✔ |
 | A24 🔒 | Packaging (`scripts/packaging.py`): the first title ≤ 55 characters with no parenthetical, "explained" or chained clauses; 3 designed thumbnails (≤ 4 words each, the render's shape, ≤ 2 MB) for YouTube's Test & Compare | ✔ |
 | A25 | The first payoff (the fix, result or promised number) is on screen by 10 s | ✔ |
+| A26 | The title says what the video is: a cold reader given only the title and thumbnail names what it shows (the hook line is not a title) | ✔ |
 
 ## Gate B — the build
 
@@ -69,8 +70,8 @@ B18 and B19 it measures itself, from the files, and so is the music level (`mix_
 | B18 🔒 | A 9:16 Short fills its frame down to the bottom edge — `fill_check.py` | ✔ |
 | B19 🔒 | Voice first, at Reels level: the soundtrack is rebuilt from the stems so the voice comes up and the music doesn't; the file is −12 LUFS or louder — `remaster.py` | ✔ |
 
-**Totals:** 44 gates, 39 hard (A5, A17 and A21 only for teaching and long-form videos; A22
-only when a second-opinion model is set), 11 checked by `deliver.py` (5 of them measured from
+**Totals:** 45 gates, 40 hard (A5, A17 and A21 only for teaching and long-form videos; A22
+only when a second-opinion model is set), 12 checked by `deliver.py` (5 of them measured from
 the files), plus the music-level check (`mix_check.py`: voice levelled to −16 LUFS, music
 ≥ 20 dB under it), which `deliver.py` also enforces.
 

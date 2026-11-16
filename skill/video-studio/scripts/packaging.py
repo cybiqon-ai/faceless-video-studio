@@ -12,6 +12,8 @@ video, not a designed thumbnail.
 
 Hard failures (`deliver.py` refuses):
   - titles[0] over 55 characters (it gets cut off in the mobile feed), or an alternative over 70;
+    a track may raise both with config `tracks.<name>.title_max` (a devlog series whose title
+    must name the feature and the genre needs ~100: "This is how we made X in our endless 3D runner");
   - a title with a parenthetical, "explained", or more than one colon/pipe/dash clause;
   - fewer than 3 thumbnails in POST.json "thumbnails" ([{"file", "text"}]) for
     YouTube's Test & Compare;
@@ -46,11 +48,11 @@ def _dims(path: Path) -> tuple[int, int] | None:
         return None
 
 
-def title_errors(titles: list) -> list[str]:
+def title_errors(titles: list, title_max: int | None = None) -> list[str]:
     errs = []
     for i, t in enumerate(titles or []):
         t = str(t).strip()
-        cap = TITLE_MAX if i == 0 else ALT_MAX
+        cap = title_max if title_max else (TITLE_MAX if i == 0 else ALT_MAX)
         which = "title" if i == 0 else f"alternative title {i}"
         if len(t) > cap:
             errs.append(f"{which} is {len(t)} chars (max {cap}): {t!r}")
@@ -100,8 +102,20 @@ def thumb_errors(vdir: Path, post: dict) -> list[str]:
     return errs
 
 
+def track_title_max(post: dict) -> int | None:
+    """config tracks.<track>.title_max, for the post's track (None: the defaults above)."""
+    try:
+        import studio_config as sc
+        cfg = sc.load()
+        track = post.get("track") or cfg.get("default_track")
+        v = cfg.get("tracks", {}).get(track, {}).get("title_max")
+        return int(v) if v else None
+    except Exception:  # noqa: BLE001  (no studio config: the defaults)
+        return None
+
+
 def check_post(vdir: Path, post: dict) -> list[str]:
-    return title_errors(post.get("titles", [])) + thumb_errors(vdir, post)
+    return title_errors(post.get("titles", []), track_title_max(post)) + thumb_errors(vdir, post)
 
 
 if __name__ == "__main__":

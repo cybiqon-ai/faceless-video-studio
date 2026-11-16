@@ -36,6 +36,7 @@ Each line is pass or fail; there is no partial credit.
 | A23 | **The published text is clean** (`scripts/post_text.py`, vendored caption linter and humanizer from `vendor/igtext`). `deliver.py` refuses more than 5 hashtags (Instagram's cap since Dec 2025), a generic tag (#fyp, #viral, #reels…), and a caption that opens on a blank line, a hashtag or a mention. It strips invisible characters and turns em dashes and curly quotes straight, writing the fix back to POST.json; the human score, stock words and structural tells go in the kit as advice, never a block. Added after all 12 kits of 15–17 Oct went out with 6–8 hashtags while `platform-specs.md` said 5 | ✔ |
 | A24 | **Packaging that earns the click** (`scripts/packaging.py`). `deliver.py` refuses a first title over 55 characters (alternatives over 70), a title with a parenthetical, "explained" or chained colon/pipe/dash clauses, and fewer than 3 designed thumbnails (JPG/PNG ≤ 2 MB, ≥ 1280×720 or 1080×1920 in the render's shape, ≤ 4 words each, no two with the same words). Added after a 9-day-old channel showed 10.1k impressions at a 1.1 % click-through rate: headline-length titles cut off on phones, and frame grabs for covers | ✔ |
 | A25 | **The first payoff by 10 s.** The fix, the result or the number the hook promised is on screen by 10 s; the rest of the video explains and deepens it. Added after four Shorts held 17–32 % of viewers on average (they left at 10–18 s) while the fix arrived at 30–40 s; the one that held best was a first-person story | ✔ |
+| A26 | **The title says what the video is** (cold title test below). A fresh reader who sees only `titles[0]` and the first thumbnail must say what the video shows, and that must match the PLAN's topic. The title names the concrete thing made, shown or fixed (and, for a series, the kind of thing it belongs to: "in our endless 3D runner"). The spoken hook line is not a title: a teaser ("This waterfall is lying to you") works in the first second of the video but tells a browser nothing. Added 16 Nov 2026 after the owner rejected a devlog published under its hook line ("Title is so bad") | ✔ |
 | A19 | **The expert accuracy review passed** (procedure below). Simplified is fine; false is not. Every "because" is technically true, no analogy plants a misconception, and no advice implies a setting or tool guarantees correctness. PLAN §10 must contain `A19: PASS (expert)`; `deliver.py` refuses otherwise. Added after an outside review of the temperature Short caught three simplifications that had become untrue ("tea came next most often in everything it read", "GPT-2 is an older version of ChatGPT", "low temperature… that's usually right") | ✔ |
 
 ### The new-to-me review (A16) — rewritten Oct 2026
@@ -141,6 +142,23 @@ final and before audio:
    `message` in substance, and `would_keep_watching` is true. Otherwise, rewrite sentence 1
    problem-first (`craft/hooks.md` "Problem before tool") and run a fresh cold viewer.
 3. **Write `A20: PASS (cold viewer)`** into PLAN §10, with the JSON, only on a PASS.
+
+### The cold title test (A26) — added Nov 2026
+
+The title was being copied from the spoken hook, and no review ever saw it. Run this once the
+titles and thumbnails are in POST.json:
+
+1. **Cold reader sub-agent** (fresh). Give it **only** `titles[0]` and the first thumbnail
+   (the image, or its text and a one-line description of the picture). Persona: someone
+   browsing YouTube search and suggestions for the PLAN's `audience`. Ask, in JSON:
+   `{"what_it_shows": "...", "kind_of_video": "...", "would_click": true|false, "why": "..."}`.
+2. **The planner checks:** `what_it_shows` names the same concrete thing as PLAN's topic (not
+   a vague category, not the teaser's claim), `kind_of_video` is right (a how-we-made-it, a
+   how-to, a product demo…), and `would_click` is true. Otherwise rewrite the title to say
+   plainly what was made or fixed (a track can raise the length cap with
+   `tracks.<name>.title_max`), and run a fresh reader.
+3. **Write `A26: PASS (title)`** into PLAN §10, with the JSON, only on a PASS. Send the
+   person the title together with the preview, so it is approved with the video.
 
 ## Gate B — the build (snapshots and the contact sheet)
 
