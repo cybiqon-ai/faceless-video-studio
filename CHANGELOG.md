@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A22 costs less.** `second_opinion.py` caches each answer in
+  `research/second-opinion/cache/`, so running it again on an unchanged script is free. It caps
+  `max_tokens` at 3000. If `OR_DAILY_CAP_USD` is set, it refuses to run once the key's spend
+  today reaches that amount; `OR_ALLOW_OVER=1` lets one run through.
 - **Voice-first remaster, gate B19.** `scripts/remaster.py` rebuilds the soundtrack from the
   composition's stems: the voice gets a presence lift and compression and comes up about 4.5 dB,
   the music and effects stay where they were, and the master lands near −10.5 LUFS (speech

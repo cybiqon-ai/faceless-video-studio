@@ -17,9 +17,14 @@ The planner reads both, adopts what is true and better, and records the outcome 
 Needs OPENROUTER_API_KEY (studio .env). Writes research/second-opinion/{review.json, rewrite.md,
 meta.json}. Prints a count line: `second-opinion: model=… issues=N p1=N rewrite_sentences=N`.
 With no model configured or no key, prints `second-opinion: skipped (…)` and exits 0.
+
+Cost controls: answers are cached in research/second-opinion/cache/ (re-running on an unchanged
+script is free), max_tokens is capped, and if OR_DAILY_CAP_USD is set it refuses once the key's
+spend today reaches it (OR_ALLOW_OVER=1 lets one run through).
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -31,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import studio_config as sc  # noqa: E402
 
 URL = "https://openrouter.ai/api/v1/chat/completions"
+MAX_TOKENS = 3000
 RULES = """Studio rules for a teaching Short (35-60 s, 9:16):
 - The viewer is a working developer who already codes. Never define basics; gloss only terms beyond a CS student in <= 8 words.
 - Sentence 1 (<= 14 words) is the viewer's own situation plus a tension: a problem they already have, in their words. The tool or trick's name comes later, as the answer ("problem before tool").
@@ -60,16 +66,39 @@ def brief(vdir: Path) -> str:
     ) if x.strip().endswith(":") is False)
 
 
-def ask(model: str, key: str, system: str, user: str, as_json: bool) -> tuple[str, dict]:
-    body = {"model": model, "messages": [{"role": "system", "content": system},
-                                         {"role": "user", "content": user}]}
+def spent_today(key: str) -> float:
+    req = urllib.request.Request("https://openrouter.ai/api/v1/key", headers={"Authorization": f"Bearer {key}"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return float(json.load(r)["data"].get("usage_daily") or 0)
+
+
+def ask(model: str, key: str, system: str, user: str, as_json: bool,
+        cache_dir: Path | None = None) -> tuple[str, dict]:
+    body = {"model": model, "max_tokens": MAX_TOKENS, "usage": {"include": True},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if as_json:
         body["response_format"] = {"type": "json_object"}
+    # Re-running the gate on an unchanged script reuses the saved answer instead of paying again.
+    hit = None
+    if cache_dir is not None:
+        h = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:24]
+        hit = cache_dir / f"{h}.json"
+        if hit.exists():
+            data = json.loads(hit.read_text())
+            return data["choices"][0]["message"]["content"], {**data.get("usage", {}), "cost": 0, "cached": True}
+    cap = float(os.environ.get("OR_DAILY_CAP_USD", "0") or 0)
+    if cap and os.environ.get("OR_ALLOW_OVER") != "1":
+        today = spent_today(key)
+        if today >= cap:
+            raise SystemExit(f"second-opinion: refused (OpenRouter spend today ${today:.2f} >= OR_DAILY_CAP_USD ${cap:.2f})")
     # Only the two headers the API needs: no X-Title / HTTP-Referer, so nothing names the studio.
     req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={
         "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as r:
         data = json.load(r)
+    if hit is not None and "choices" in data:
+        hit.parent.mkdir(parents=True, exist_ok=True)
+        hit.write_text(json.dumps(data))
     return data["choices"][0]["message"]["content"], data.get("usage", {})
 
 
@@ -101,7 +130,7 @@ def main(argv: list[str]) -> int:
                    '"hook_verdict": "does sentence 1 name a problem the viewer already has?", '
                    '"issues": [{"severity": "P1"|"P2", "line": "quote", "problem": "...", "fix": "rewritten line"}], '
                    '"better_hook": "<= 14 words, problem first"}')
-    review_raw, u1 = ask(model, key, review_sys, review_user, as_json=True)
+    review_raw, u1 = ask(model, key, review_sys, review_user, as_json=True, cache_dir=out / "cache")
     try:
         review = json.loads(review_raw)
     except json.JSONDecodeError:
@@ -114,7 +143,7 @@ def main(argv: list[str]) -> int:
                     "numbered, 9-14 sentences. Under each sentence, one indented line 'SCREEN:' saying what is on "
                     "screen (only things the facts above support). End with one line 'LEARNS:' naming what a "
                     "developer takes away.")
-    rewrite, u2 = ask(model, key, rewrite_sys, rewrite_user, as_json=False)
+    rewrite, u2 = ask(model, key, rewrite_sys, rewrite_user, as_json=False, cache_dir=out / "cache")
     (out / "rewrite.md").write_text(f"# Rewrite by {model} (it never saw our script)\n\n{rewrite.strip()}\n")
 
     issues = review.get("issues") or []
