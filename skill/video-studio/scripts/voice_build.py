@@ -77,7 +77,8 @@ LEAD, TAIL = 0.06, 0.12   # silence kept before the first and after the last aud
 FADE = 0.008
 WIN = 0.01                # energy window (s)
 THRESH = 0.03             # audible = window peak above 3 % of the take's peak
-SENT_RE = re.compile(r"[^.?!।]+(?:[.?!।]+|$)")   # । is the Devanagari full stop
+SENT_RE = re.compile(r"[^.?!।]+(?:[.?!।]+[\"'”’)\]]*|$)")   # । is the Devanagari full stop; a closing quote or
+# bracket after the stop stays with its sentence (24 Dec 2026: 'for 4."' split off a lone '"' take, cut on speech)
 
 
 def sentences(line: str) -> list[str]:
